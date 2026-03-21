@@ -1,9 +1,9 @@
 import axios from 'axios';
 
 // Create an Axios instance with base URL configuration.
-// Since the backend is not yet implemented, we mock the base URL.
+// Since the backend is mounted on /api, we use it as the base URL.
 export const api = axios.create({
-  baseURL: 'https://mock-api.open-clipboard.local',
+  baseURL: '/api',
   timeout: 5000,
   headers: {
     'Content-Type': 'application/json',
