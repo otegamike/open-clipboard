@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Key } from 'lucide-react';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { Plus, Key, Share, LogOut } from 'lucide-react';
 import { useClipboard } from '../../context/ClipboardContext';
 import { useToast } from '../../components/Toast/Toast';
 import { Button } from '../../components/Button/Button';
@@ -75,6 +75,32 @@ export const ClipboardView = () => {
     }
   };
 
+  const handleShare = () => {
+    const shareData = {
+      title: clipboard.title,
+      text: 'Check out my clipboard',
+      url: window.location.href,
+    };
+
+    // Check if the API is supported and the data is valid for sharing
+    if (navigator.share && navigator.canShare(shareData)) {
+      navigator.share(shareData)
+        .then(() => console.log('Successful share'))
+        .catch((error) => console.log('Error sharing', error));
+    } else {
+      // Provide a fallback mechanism if not supported
+      console.log('Web Share API not supported on this browser.');
+      // Example fallback: Copy URL to clipboard
+      navigator.clipboard.writeText(shareData.url);
+    }
+  };
+
+  const [hover, setHover] = useState<'updateKey' | 'share' | 'logout' | null>(null);
+
+  const handleHover = (action: 'updateKey' | 'share' | 'logout' | null) => {
+    setHover(action);
+  };
+
   return (
     <div className="view-page">
       <div className="view-page__container">
@@ -85,10 +111,18 @@ export const ClipboardView = () => {
             {clipboard.description && <p className="view-page__desc">{clipboard.description}</p>}
           </div>
           <div className="view-page__header-actions">
-            <Button variant="secondary" onClick={() => setIsUpdatingKey(!isUpdatingKey)}>
-              <Key size={16} /> Update Key
+            <Button variant="secondary" onClick={() => setIsUpdatingKey(!isUpdatingKey)} onMouseEnter={() => handleHover('updateKey')} onMouseLeave={() => handleHover(null)}>
+              <Key size={16} /> 
+              <motion.span style={buttonTextStyle} variants={buttonTextVariants} animate={hover === 'updateKey' ? 'visible' : 'hidden'} exit="hidden"  className='button__text'>Update Key</motion.span>
             </Button>
-            <Button variant="ghost" onClick={logout}>Lock</Button>
+            <Button variant="secondary" onClick={() => handleShare()} onMouseEnter={() => handleHover('share')} onMouseLeave={() => handleHover(null)}>
+              <Share size={16} /> 
+              <motion.span style={buttonTextStyle} variants={buttonTextVariants} animate={hover === 'share' ? 'visible' : 'hidden'} exit="hidden" className='button__text'>Share</motion.span>
+            </Button>
+            <Button onClick={logout} onMouseEnter={() => handleHover('logout')} onMouseLeave={() => handleHover(null)}>
+              <LogOut size={16} />
+              <motion.span style={buttonTextStyle} variants={buttonTextVariants} animate={hover === 'logout' ? 'visible' : 'hidden'} exit="hidden" className='button__text'>Logout</motion.span>
+            </Button>
           </div>
         </header>
 
@@ -156,4 +190,31 @@ export const ClipboardView = () => {
       </div>
     </div>
   );
+};
+
+const buttonTextStyle = {
+  display: 'inline-block',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+  transition: 'all 0.3s ease',
+  fontSize: 'small',
+}
+
+const buttonTextVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    width: 0,
+    transition: {
+      duration: 0.5,
+      ease: 'easeOut',
+    },
+  },
+  visible: {
+    opacity: 1,
+    width: 'auto',
+    transition: {
+      duration: 0.5,
+      ease: 'easeOut',
+    },
+  },
 };

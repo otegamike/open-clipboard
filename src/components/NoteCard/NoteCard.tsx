@@ -4,6 +4,7 @@ import { Copy, Edit2, Trash2, Check } from 'lucide-react';
 import { Note } from '../../types';
 import { Button } from '../Button/Button';
 import { TextArea } from '../TextArea/TextArea';
+import { useToast } from '../Toast/Toast';
 import './NoteCard.css';
 
 interface NoteCardProps {
@@ -19,10 +20,14 @@ export const NoteCard: React.FC<NoteCardProps> = ({ note, onEdit, onDelete }) =>
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const { showToast } = useToast() ;
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(note.content);
       setIsCopied(true);
+
+      showToast("Copied to clipboard", 'success');
       setTimeout(() => setIsCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy text', err);
